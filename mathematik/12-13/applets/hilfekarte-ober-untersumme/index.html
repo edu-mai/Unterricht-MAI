@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digitale Hilfekarte – Ober- und Untersumme</title>
+<style>
+:root{color-scheme:light;--ink:#243443;--muted:#607080;--line:#dce4eb;--blue:#3476b0;--gold:#b58a25;--green:#287751}*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:760px;margin:24px auto;padding:24px;background:white;border:1px solid var(--line);border-radius:18px}h1{font-size:clamp(1.35rem,4vw,1.8rem);margin:0}h2{font-size:1.05rem;margin:0 0 7px}p{margin:6px 0 12px}.sub{color:var(--muted);margin:2px 0 20px}.given{background:#f3f6f9;padding:12px 16px;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px 32px}.given strong{font-size:1.15rem}fieldset{border:0;padding:0;margin:20px 0 12px}legend{font-weight:650;margin-bottom:8px}.choices{display:flex;gap:6px;flex-wrap:wrap}.choice{position:relative;display:inline-flex;flex:1;min-width:44px}.choice input{position:absolute;opacity:0;width:1px;height:1px}.choice span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:white}.choice input:checked+span{background:#e8f1fa;border:2px solid var(--blue);padding:7px 11px;color:#245a87;font-weight:650}.choice input:focus-visible+span{outline:3px solid #87b9df;outline-offset:3px}svg{display:block;width:100%;height:auto;margin:10px 0 4px;overflow:visible}.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.88rem;color:var(--muted);justify-content:center}.swatch{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}.help-toggle{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.check{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--blue);flex:none}.help-card{padding:14px 0;border-bottom:1px solid var(--line)}.help-card:last-child{border:0;padding-bottom:0}.solution{padding:12px 14px;border-left:3px solid var(--green);background:#eff7f2;border-radius:5px;margin:5px 0 4px;overflow-wrap:anywhere}.solution p:last-child{margin-bottom:0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;margin:6px 0}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #d5e5dc;white-space:nowrap}th{font-weight:650}.note{font-size:.86rem;color:var(--muted)}[hidden]{display:none!important}@media(max-width:600px){main{margin:0;padding:18px 14px;border:0;border-radius:0}.choice span{padding:8px 5px}.choice input:checked+span{padding:7px 4px}body{background:white}}
+</style>
+</head>
+<body><main>
+<h1>Digitale Hilfekarte</h1><p class="sub">Flächenannäherung mittels Ober- und Untersumme</p>
+<div class="given"><strong>f(x) = 9 − x²</strong><span>Intervall: [0; 3]</span></div>
+<fieldset><legend>Anzahl der Teilintervalle</legend><div class="choices" id="counts"></div></fieldset>
+<fieldset><legend>Darstellung</legend><div class="choices">
+<label class="choice"><input type="radio" name="mode" value="u" checked><span>Untersumme</span></label>
+<label class="choice"><input type="radio" name="mode" value="o"><span>Obersumme</span></label>
+<label class="choice"><input type="radio" name="mode" value="both"><span>Beide</span></label>
+</div></fieldset>
+<svg id="plot" viewBox="0 0 360 292" role="img" aria-label="Graph von f und Rechtecke der ausgewählten Produktsumme"></svg>
+<div class="key"><span id="keyU"><i class="swatch" style="background:#5a99d1"></i>Untersumme</span><span id="keyO" hidden><i class="swatch" style="background:#e1b34d"></i>Obersumme</span><span><i class="swatch" style="background:#243443"></i>Funktionsgraph</span></div>
+<div class="help-toggle"><label class="check"><input type="checkbox" id="help" aria-controls="helps"><strong>Zusätzliche Hilfe anzeigen</strong></label></div>
+<section id="helps" hidden>
+<div class="help-card"><h2>Schritt 1 – Rechteckbreite</h2><p>Wie lang ist das gesamte Intervall? Durch welche Zahl musst du diese Länge teilen?</p><label class="check"><input type="checkbox" id="widthCheck" aria-controls="widthAnswer">Lösung anzeigen</label><div class="solution" id="widthAnswer" aria-live="polite" hidden></div></div>
+<div class="help-card"><h2>Schritt 2 – Rechteckhöhe</h2><p>Betrachte jedes Teilintervall einzeln. Welchen Funktionswert benötigst du für die Ober- bzw. Untersumme?</p><label class="check"><input type="checkbox" id="heightCheck" aria-controls="heightAnswer">Lösung anzeigen</label><div class="solution" id="heightAnswer" aria-live="polite" hidden></div></div>
+<div class="help-card"><h2>Schritt 3 – Produktsumme</h2><p>Wie kannst du aus den Rechteckbreiten und Rechteckhöhen die Ober- bzw. Untersumme bestimmen?</p></div>
+<div class="help-card"><h2>Schritt 4 – Einschließung</h2><p>Welche Aussage kannst du nun über den tatsächlichen Flächeninhalt treffen?</p></div>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), f=x=>9-x*x;
+const fmt=v=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:4}).format(Math.abs(v)<1e-10?0:v);
+for(let i=1;i<=6;i++){ $('counts').insertAdjacentHTML('beforeend',`<label class="choice"><input type="radio" name="n" value="${i}" ${i===3?'checked':''}><span>${i}</span></label>`); }
+const X=x=>36+100*x,Y=y=>248-24*y;
+const line=(x1,y1,x2,y2,stroke='#dce4eb',extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" ${extra}/>`;
+const label=(x,y,t,extra='')=>`<text x="${x}" y="${y}" font-size="11" fill="#536574" ${extra}>${t}</text>`;
+function render(){
+ const n=Number(document.querySelector('input[name=n]:checked').value),mode=document.querySelector('input[name=mode]:checked').value,dx=3/n;
+ const help=$('help').checked, showW=help&&$('widthCheck').checked,showH=help&&$('heightCheck').checked;
+ const parts=Array.from({length:n},(_,i)=>({a:i*dx,b:(i+1)*dx,lo:f((i+1)*dx),hi:f(i*dx)}));
+ let svg='';for(let y=0;y<=9;y++){svg+=line(X(0),Y(y),X(3),Y(y));if(y)svg+=label(29,Y(y)+4,y,'text-anchor="end"');}
+ for(let k=0;k<=6;k++){let x=k/2;svg+=line(X(x),Y(0),X(x),Y(9));svg+=label(X(x),265,fmt(x),'text-anchor="middle"');}
+ const rect=(p,h,c,s)=>`<rect x="${X(p.a)}" y="${Y(h)}" width="${100*dx}" height="${24*Math.max(0,h)}" fill="${c}" fill-opacity=".42" stroke="${s}" stroke-width="1.3"/>`;
+ for(const p of parts){if(mode!=='u')svg+=rect(p,p.hi,'#e1b34d','#b58a25');if(mode!=='o')svg+=rect(p,p.lo,'#5a99d1','#3476b0');}
+ svg+=`<path d="M${X(0)} ${Y(9)} Q${X(1.5)} ${Y(9)} ${X(3)} ${Y(0)}" stroke="#243443" stroke-width="2.3" fill="none"/>`;
+ svg+=`<path d="M36 17 V248 H348 M31 24 L36 17 L41 24 M341 243 L348 248 L341 253" stroke="#243443" stroke-width="1.4" fill="none"/>`+label(46,19,'f(x)')+label(346,265,'x');
+ if(showW){svg+=line(X(0),278,X(dx),278,'#287751','stroke-width="1.5"')+line(X(0),273,X(0),283,'#287751')+line(X(dx),273,X(dx),283,'#287751')+label(X(dx/2),290,'Δx','text-anchor="middle"');}
+ if(showH){for(const p of parts){if(mode!=='u')svg+=`<circle cx="${X(p.a)}" cy="${Y(p.hi)}" r="3.4" fill="#b58a25" stroke="white"/>`;if(mode!=='o')svg+=`<circle cx="${X(p.b)}" cy="${Y(p.lo)}" r="3.4" fill="#3476b0" stroke="white"/>`;}}
+ $('plot').innerHTML=svg;$('keyU').hidden=mode==='o';$('keyO').hidden=mode==='u';$('helps').hidden=!help;$('widthAnswer').hidden=!showW;$('heightAnswer').hidden=!showH;
+ $('widthAnswer').innerHTML=`<p>Das Intervall ist 3 − 0 = 3 Einheiten lang. Bei ${n} ${n===1?'Teilintervall':'Teilintervallen'} gilt:</p><strong>Δx = (3 − 0) : ${n} = ${n===1||n===2||n===3||n===4||n===5||n===6?fmt(dx):'3/'+n}</strong>`;
+ let explanation='';if(mode!=='o')explanation+='<p><strong>Untersumme:</strong> Da f im Intervall [0; 3] fällt, liegt der kleinste Funktionswert jeweils am rechten Rand des Teilintervalls.</p>';if(mode!=='u')explanation+='<p><strong>Obersumme:</strong> Der größte Funktionswert liegt jeweils am linken Rand des Teilintervalls.</p>';
+ const u=mode!=='o',o=mode!=='u';let table=`<div class="table-wrap"><table><thead><tr><th>Teilintervall</th>${u?'<th>Höhe U</th>':''}${o?'<th>Höhe O</th>':''}</tr></thead><tbody>`;
+ for(const p of parts){table+=`<tr><td>[${fmt(p.a)}; ${fmt(p.b)}]</td>${u?`<td>f(${fmt(p.b)}) = ${fmt(p.lo)}</td>`:''}${o?`<td>f(${fmt(p.a)}) = ${fmt(p.hi)}</td>`:''}</tr>`;}table+='</tbody></table></div>';
+ $('heightAnswer').innerHTML=explanation+table;
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{if(el.id==='help'&&!el.checked){$('widthCheck').checked=false;$('heightCheck').checked=false;}render();}));render();
+</script></body></html>
